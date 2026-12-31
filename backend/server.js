@@ -37,6 +37,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Connect to MongoDB before any API route runs
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error(`MongoDB Connection Error: ${error.message}`);
+    res.status(503).json({ message: 'Database is not connected' });
+  }
+});
+
 // Mount API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
@@ -55,10 +66,20 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error(`MongoDB Connection Error: ${error.message}`);
+    process.exit(1);
+  }
   app.listen(PORT, () => {
     console.log(`MartPulse AI server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
 };
 
-startServer();
+// Start the server only when run directly (Vercel imports the app instead)
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
