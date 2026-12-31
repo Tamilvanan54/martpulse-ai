@@ -1,20 +1,21 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const jwtSecret = require('../config/jwtSecret');
 
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'martpulse_dev_local_secret_change_in_production_2026',
+    jwtSecret,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 };
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
-// @access  Public (defaults to cashier unless specified for demo setup)
+// @access  Public (first account is the owner, everyone after that is a cashier)
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, phone } = req.body;
+    const { name, email, password, phone } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email, and password are required' });
@@ -25,8 +26,9 @@ const register = async (req, res, next) => {
       return res.status(400).json({ message: 'An account with this email already exists' });
     }
 
-    const allowedRoles = ['owner', 'manager', 'cashier'];
-    const assignedRole = allowedRoles.includes(role) ? role : 'cashier';
+    // Never take the role from the request, or anyone could become an owner
+    const userCount = await User.countDocuments();
+    const assignedRole = userCount === 0 ? 'owner' : 'cashier';
 
     const user = await User.create({
       name,
