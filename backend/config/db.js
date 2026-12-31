@@ -7,7 +7,7 @@ const connectDB = async () => {
   if (mongoose.connection.readyState === 1) return;
 
   if (!connecting) {
-    const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/martpulse_ai';
+    const uri = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/martpulse_ai';
     connecting = mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
   }
 
