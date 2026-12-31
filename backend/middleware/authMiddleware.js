@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const jwtSecret = require('../config/jwtSecret');
 
 const protect = async (req, res, next) => {
   let token;
@@ -13,7 +14,7 @@ const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'martpulse_dev_local_secret_change_in_production_2026');
+    const decoded = jwt.verify(token, jwtSecret);
     const user = await User.findById(decoded.id).select('-password');
     if (!user) {
       return res.status(401).json({ message: 'User belonging to token no longer exists' });

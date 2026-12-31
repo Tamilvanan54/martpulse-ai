@@ -17,7 +17,6 @@ const Login = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('owner@martpulse.in');
   const [password, setPassword] = useState('password123');
-  const [role, setRole] = useState('owner');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,7 +28,7 @@ const Login = () => {
       if (mode === 'login') {
         await login(email, password);
       } else {
-        await register({ name, email, password, role });
+        await register({ name, email, password });
       }
       navigate('/', { replace: true });
     } catch (err) {
@@ -168,21 +167,6 @@ const Login = () => {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm"
                 />
               </div>
-
-              {mode === 'register' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">Role</label>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm bg-white"
-                  >
-                    <option value="owner">Owner</option>
-                    <option value="manager">Manager</option>
-                    <option value="cashier">Cashier</option>
-                  </select>
-                </div>
-              )}
 
               <button
                 type="submit"
